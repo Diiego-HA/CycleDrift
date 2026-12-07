@@ -1,0 +1,25 @@
+#   conda env create -f environment.yml && conda activate cycledrift
+name: cycledrift
+channels:
+  - defaults
+dependencies:
+  - python=3.10.14
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch==2.4.0
+      - torchvision==0.19.0
+      - transformers==5.9.0
+      - diffusers==0.38.0
+      - accelerate==1.13.0
+      - huggingface_hub==1.17.0
+      - safetensors==0.8.0rc0
+      - torch-fidelity==0.4.0
+      - torchmetrics==1.9.0
+      - numpy==2.2.6
+      - scipy==1.15.3
+      - pillow==12.2.0
+      - einops==0.8.2
+      - msgpack==1.1.2
+      - tqdm==4.67.3
+      - datasets==5.0.0   # only for scripts/prepare_data.py celebahq

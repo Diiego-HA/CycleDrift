@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CycleDrift: One-Step Unpaired Image Translation with Drifting Models</title>
+<meta name="description" content="CycleDrift couples two one-step drifting generators under cycle consistency for non-adversarial unpaired image translation; CycleDrift-Z adds discrete latent codes for multimodal outputs.">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CycleDrift: One-Step Unpaired Image Translation with Drifting Models">
+<meta property="og:description" content="One-step, non-adversarial, cycle-consistent unpaired image translation with drifting models.">
+<meta property="og:url" content="https://diiego-ha.github.io/CycleDrift/">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#121317;--fg:#e8e9ec;--muted:#a9adb6;--accent:#8ab8f0;--accent-fg:#121317;--hdr:#14243a;--card:#1d1f25;--line:#363943;--code:#1a1c21}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header{background:var(--hdr);text-align:center;padding:48px 0 36px}
+header .wrap{max-width:1240px}
+h1{font-size:clamp(1.25rem,calc((100vw - 48px) / 36),2.1rem);line-height:1.25;margin:0 0 16px;letter-spacing:-.01em}
+@media (min-width:900px){h1{white-space:nowrap}}
+h2{font-size:1.45rem;margin:48px 0 12px;text-align:center}
+h3{font-size:1.15rem;margin:36px 0 8px;text-align:center}
+.authors{font-size:1.05rem;font-weight:600;margin:4px 0}
+.authors a{text-decoration:none}
+.authors a:hover{text-decoration:underline}
+.affil{color:var(--muted);margin:4px 0}
+.buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+.buttons a{display:inline-block;padding:9px 20px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600}
+.buttons a:hover{background:var(--accent);color:var(--accent-fg)}
+.tldr{background:var(--card);border-radius:10px;padding:16px 20px 16px 40px;margin:0}
+.tldr li{margin:6px 0}
+figure{margin:20px auto 28px;max-width:720px}
+figure.wide{max-width:none}
+figure.small{max-width:560px}
+figcaption{font-size:.92rem;color:var(--muted);text-align:center;margin:10px auto 0;max-width:640px;text-wrap:balance}
+figcaption strong{color:var(--fg)}
+p,li{text-wrap:pretty}
+figure img{display:block;width:100%;height:auto;background:#fff;border-radius:8px;padding:16px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.85rem;line-height:1.45;margin:0}
+.bib{position:relative}
+.bib button{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+footer{margin:48px 0 32px;font-size:.9rem;color:var(--muted);text-align:center}
+@media (max-width:600px){body{font-size:16px}header{padding:28px 0 24px}figure img{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+  <h1>CycleDrift: One-Step Unpaired Image Translation with Drifting Models</h1>
+  <p class="authors"><a href="https://scholar.google.com/citations?user=6SBoE-YAAAAJ&amp;hl=en">Diego Hernández Antón</a><sup>1,2</sup>, <a href="https://scholar.google.com/citations?user=FehjYXEAAAAJ&amp;hl=en">Serkan Sulun</a><sup>1</sup>, <a href="https://scholar.google.com/citations?user=4vm_v9EAAAAJ&amp;hl=en">Yuanzhi Zhu</a><sup>3</sup>, <a href="https://scholar.google.com/citations?user=vf7PeaoAAAAJ&amp;hl=en">Muhammad Atif Butt</a><sup>1,2</sup>, <a href="https://scholar.google.com/citations?user=Gsw2iUEAAAAJ&amp;hl=en">Joost van de Weijer</a><sup>1,2</sup></p>
+  <p class="affil"><sup>1</sup> Computer Vision Center &nbsp; <sup>2</sup> Universitat Autònoma de Barcelona &nbsp; <sup>3</sup> École Polytechnique</p>
+  <ul class="buttons">
+    <li><a href="https://arxiv.org/abs/2612.07383">Paper (arXiv)</a></li>
+    <li><a href="https://github.com/Diiego-HA/CycleDrift">Code (GitHub)</a></li>
+    <li><a href="https://huggingface.co/Diiego-HA/CycleDrift">Models (Hugging Face)</a></li>
+  </ul>
+</div>
+</header>
+
+<div class="wrap">
+<main>
+<section aria-labelledby="tldr">
+  <h2 id="tldr">Takeaways</h2>
+  <ul class="tldr">
+    <li><strong>One step, no discriminator.</strong> CycleDrift trains two single-step generators from scratch under cycle consistency and a non-adversarial loss, a combination unavailable to prior GAN and diffusion translators.</li>
+    <li><strong>Diffusion-grade realism, 296&times; faster.</strong> Across six tasks on AFHQ and CelebA-HQ, CycleDrift matches the realism of the diffusion translator CycleDiff in metrics and user preference.</li>
+    <li><strong>Multimodal with discrete codes.</strong> CycleDrift-Z extends CycleDrift to diverse, code-consistent translations. Its design is simpler than continuous approaches, and codes can still be interpolated.</li>
+  </ul>
+  <figure class="small">
+    <img src="static/teaser_latency_realism.webp" width="1163" height="825" alt="Scatter plot of image realism (mean CMMD, lower is better) against generation latency in seconds on a log scale. CycleGAN, CycleGAN-Turbo and CycleDiff form a speed-realism Pareto frontier; CycleDrift lies below it, at about 0.03 s with realism close to CycleDiff, which needs about 9 s.">
+    <figcaption>CycleDrift matches the realism of CycleDiff (mean CMMD over six tasks) 296&times; faster.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="method">
+  <h2 id="method">Method</h2>
+  <p>Two one-step generators translate 256&times;256 images between domains in SD-VAE latent space. Each is trained with the <strong>drifting loss</strong>, which pulls its outputs towards real target samples in the feature space of a frozen encoder, and the two are tied by <strong>cycle consistency</strong>, which keeps each translation faithful to its input. <strong>CycleDrift-Z</strong> adds a discrete code that conditions the generator, and lightweight encoders that recover it, for multimodal translation.</p>
+  <figure class="wide">
+    <img src="static/method_overview.webp" width="1980" height="712" loading="lazy" alt="Diagram of CycleDrift. An input face is encoded by a frozen SD-VAE encoder into a latent x, translated by generator F_XY into y-hat and decoded into the output face. A frozen feature extractor phi compares generated samples with target samples for the drifting loss, and generator F_YX maps y-hat back to x-hat for the cycle-consistency loss. A purple CycleDrift-Z box adds a code z_y that conditions F_XY, an encoder E_Y that predicts it from the input and translation, and an encoder E_X that infers the code needed to reconstruct x.">
+  </figure>
+</section>
+
+<section aria-labelledby="comparison">
+  <h2 id="comparison">CycleDrift: Qualitative Comparison</h2>
+  <figure>
+    <img src="static/qualitative_comparison.webp" width="1346" height="1601" loading="lazy" alt="Grid of translations with six rows (Cat to Dog, Dog to Cat, Dog to Wild, Wild to Dog, Male to Female, Female to Male) and five columns: the input image, then the outputs of CycleDrift (ours), CycleGAN, CycleGAN-Turbo and CycleDiff.">
+  </figure>
+</section>
+
+<section aria-labelledby="consistency">
+  <h2 id="consistency">CycleDrift-Z: Code Consistency</h2>
+  <figure>
+    <img src="static/code_consistency_edges2shoes.webp" width="979" height="615" loading="lazy" alt="Grid on Edges to Shoes: three input edge sketches (a boot, a sneaker and a slip-on) in the first column, and four columns of photorealistic shoes generated with fixed codes z1 to z4, giving brown suede, black, white and orange leather versions of every shoe.">
+    <figcaption>Each column uses one fixed code z<sub>i</sub>, which gives every sketch a consistent appearance.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="interpolation">
+  <h2 id="interpolation">CycleDrift-Z: Code Interpolation</h2>
+  <figure>
+    <img src="static/interpolation_male2female.webp" width="1376" height="967" loading="lazy" alt="Male to female translation of one face with CycleDrift-Z: a five-by-five grid of outputs whose four corners (highlighted in orange) use four discrete codes and whose other cells interpolate between them; hair color goes from light blond to dark brown and hair length from short to long, while the face, expression and pose stay the same.">
+    <figcaption>Male &rarr; Female with four discrete codes (corners); the other outputs interpolate between them.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="citation">
+  <h2 id="citation">Citation</h2>
+  <div class="bib">
+<pre id="bibtex-entry"><code>@article{hernandezanton2026cycledrift,
+  title   = {{CycleDrift}: One-Step Unpaired Image Translation with Drifting Models},
+  author  = {Hern{\'a}ndez Ant{\'o}n, Diego and Sulun, Serkan and Zhu, Yuanzhi and Butt, Muhammad Atif and {van de Weijer}, Joost},
+  journal = {arXiv preprint arXiv:2612.07383},
+  year    = {2026}
+}</code></pre>
+    <button type="button" id="copy-bib" hidden>Copy</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><a href="https://arxiv.org/abs/2612.07383">Paper</a> &middot; <a href="https://github.com/Diiego-HA/CycleDrift">Code</a></p>
+</footer>
+</div>
+<script>
+(function(){var b=document.getElementById('copy-bib'),t=document.getElementById('bibtex-entry').innerText;if(!navigator.clipboard)return;b.hidden=false;b.addEventListener('click',function(){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)},function(){b.textContent='Select and copy'})})})();
+</script>
+</body>
+</html>
